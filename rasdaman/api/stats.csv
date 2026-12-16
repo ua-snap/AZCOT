@@ -1,0 +1,81 @@
+stat,monthly_index,daily_index,units,periods,in_daily,group,definition
+t2_min,0,0,degF,"season, months",True,climatology,lowest hourly 2 m air temperature (ERA5) in 30 years
+t2_mean,1,1,degF,"season, months",True,climatology,mean hourly 2 m air temperature (ERA5)
+t2_max,2,2,degF,"season, months",True,climatology,highest hourly 2 m air temperature (ERA5) in 30 years
+wct_min,3,3,degF,"season, months",True,climatology,lowest hourly wind chill temperature (AZCOT; computed from skin temperature) in 30 years
+wct_mean,4,4,degF,"season, months",True,climatology,mean hourly wind chill temperature (AZCOT; computed from skin temperature)
+wct_max,5,5,degF,"season, months",True,climatology,highest hourly wind chill temperature (AZCOT; computed from skin temperature) in 30 years
+wspd_min,6,6,kn,"season, months",True,climatology,"lowest hourly 10 m wind speed, hourly mean (ERA5) in 30 years"
+wspd_mean,7,7,kn,"season, months",True,climatology,"mean hourly 10 m wind speed, hourly mean (ERA5)"
+wspd_max,8,8,kn,"season, months",True,climatology,"highest hourly 10 m wind speed, hourly mean (ERA5) in 30 years"
+sd_min,9,9,in,"season, months",True,climatology,lowest hourly snow depth (ERA5-Land) in 30 years
+sd_mean,10,10,in,"season, months",True,climatology,mean hourly snow depth (ERA5-Land)
+sd_max,11,11,in,"season, months",True,climatology,highest hourly snow depth (ERA5-Land) in 30 years
+sl_min,12,12,lbf/ft2,"season, months",True,climatology,"lowest hourly snowpack load on a flat surface, SWE x 5.2 (TR-26-5 eq. 4); land cells only in 30 years"
+sl_mean,13,13,lbf/ft2,"season, months",True,climatology,"mean hourly snowpack load on a flat surface, SWE x 5.2 (TR-26-5 eq. 4); land cells only"
+sl_max,14,14,lbf/ft2,"season, months",True,climatology,"highest hourly snowpack load on a flat surface, SWE x 5.2 (TR-26-5 eq. 4); land cells only in 30 years"
+t2_freeze_thaw_days,15,,days,"season, months",False,climatology,freeze-thaw days per year (air temperature both <= and > 32 degF on the same day)
+t2_design_1pct,16,,degF,"season, months",False,design,design cold: air temperature with 1% of hours colder (1 degF bin upper edge); season = lowest month
+t2_design_5pct,17,,degF,"season, months",False,design,design cold: air temperature with 5% of hours colder (1 degF bin upper edge); season = lowest month
+t2_design_10pct,18,,degF,"season, months",False,design,design cold: air temperature with 10% of hours colder (1 degF bin upper edge); season = lowest month
+coldest_month,19,,code:month,season,False,design,month with the lowest mean air temperature
+t2_min_month,20,,code:month,season,False,design,month of the 30-year record low air temperature
+ar70_38_design_type,21,,code:ar70_38_design_type,season,False,design,"AR 70-38 design type from t2_design_1pct (season): C1 >= -25, C2 >= -50, C3 >= -60, C4 >= -70 degF"
+atp_zone_typical,22,,code:atp_cold_zone,season,False,design,ATP 3-90.96 cold zone of the coldest month's mean air temperature
+atp_zone_design,23,,code:atp_cold_zone,season,False,design,ATP 3-90.96 cold zone of t2_design_1pct (season)
+atp_zone_record,24,,code:atp_cold_zone,season,False,design,ATP 3-90.96 cold zone of the 30-year record low (t2_min)
+t2_le_32,25,,%,"season, months",False,exceedance,share of hours with air temperature <= 32 degF
+t2_le_0,26,,%,"season, months",False,exceedance,share of hours with air temperature <= 0 degF
+t2_le_-20,27,,%,"season, months",False,exceedance,share of hours with air temperature <= -20 degF
+t2_le_-25,28,,%,"season, months",False,exceedance,share of hours with air temperature <= -25 degF
+t2_le_-40,29,,%,"season, months",False,exceedance,share of hours with air temperature <= -40 degF
+t2_le_-50,30,,%,"season, months",False,exceedance,share of hours with air temperature <= -50 degF
+t2_le_-60,31,,%,"season, months",False,exceedance,share of hours with air temperature <= -60 degF
+t2_le_-65,32,,%,"season, months",False,exceedance,share of hours with air temperature <= -65 degF
+wct_le_0,33,15,%,"season, months",True,exceedance,share of hours with wind chill <= 0 degF
+wct_le_-20,34,16,%,"season, months",True,exceedance,share of hours with wind chill <= -20 degF
+wct_le_-40,35,17,%,"season, months",True,exceedance,share of hours with wind chill <= -40 degF
+wct_le_-60,36,18,%,"season, months",True,exceedance,share of hours with wind chill <= -60 degF
+wct_le_-65,37,19,%,"season, months",True,exceedance,share of hours with wind chill <= -65 degF
+wspd_gt_12,38,,%,"season, months",False,exceedance,share of hours with hourly-mean wind > 12 kn
+wspd_gt_20,39,,%,"season, months",False,exceedance,share of hours with hourly-mean wind > 20 kn
+wspd_gt_30,40,,%,"season, months",False,exceedance,share of hours with hourly-mean wind > 30 kn
+wspd_gt_45,41,,%,"season, months",False,exceedance,share of hours with hourly-mean wind > 45 kn
+wspd_gt_87,42,,%,"season, months",False,exceedance,share of hours with hourly-mean wind > 87 kn
+sd_gt_8,43,,%,"season, months",False,exceedance,share of hours with snow depth > 8 in
+sd_gt_15,44,,%,"season, months",False,exceedance,share of hours with snow depth > 15 in
+sd_gt_20,45,,%,"season, months",False,exceedance,share of hours with snow depth > 20 in
+sd_gt_40,46,,%,"season, months",False,exceedance,share of hours with snow depth > 40 in
+sl_ge_10,47,20,%,"season, months",True,exceedance,share of hours with snowpack load >= 10 lbf/ft2
+sl_ge_20,48,21,%,"season, months",True,exceedance,share of hours with snowpack load >= 20 lbf/ft2
+sl_ge_25,49,22,%,"season, months",True,exceedance,share of hours with snowpack load >= 25 lbf/ft2
+sl_ge_30,50,23,%,"season, months",True,exceedance,share of hours with snowpack load >= 30 lbf/ft2
+sl_ge_40,51,24,%,"season, months",True,exceedance,share of hours with snowpack load >= 40 lbf/ft2
+sl_ge_45,52,25,%,"season, months",True,exceedance,share of hours with snowpack load >= 45 lbf/ft2
+sl_ge_50,53,26,%,"season, months",True,exceedance,share of hours with snowpack load >= 50 lbf/ft2
+frostbite_red_share,54,27,%,"season, months",True,frostbite,share of hours in frostbite danger level red (FT <= 5 min; TR-26-5 Eq. 5)
+frostbite_amber_share,55,28,%,"season, months",True,frostbite,share of hours in frostbite danger level amber (5 < FT <= 45 min; TR-26-5 Eq. 5)
+frostbite_green_share,56,29,%,"season, months",True,frostbite,share of hours in frostbite danger level green (45 < FT <= 120 min; TR-26-5 Eq. 5)
+frostbite_none_share,57,30,%,"season, months",True,frostbite,share of hours in frostbite danger level none (FT > 120 min or no frostbite possible; TR-26-5 Eq. 5)
+frostbite_time_min,58,31,min,"season, months",True,frostbite,shortest time to frostbite in any hour of 30 years
+sf24_max,59,32,lbf/ft2,"season, months",True,snowfall,record 24-hour snowfall load
+sf24_mean_annual_max,60,33,lbf/ft2,"season, months",True,snowfall,mean of each year's largest 24-hour snowfall load
+sf24_ge10_years,61,34,% of years,"season, months",True,snowfall,years with a 24-hour load >= 10 lbf/ft2
+sf24_ge10_days,62,,days/year,"season, months",False,snowfall,days per year whose largest 24-hour load is >= 10 lbf/ft2
+storm_max,63,35,lbf/ft2,"season, months",True,snowfall,record storm-total snowfall load (storm definition: preprocess/storm_definition)
+storm_mean_annual_max,64,36,lbf/ft2,"season, months",True,snowfall,mean of each year's largest storm-total load
+storm_ge20_years,65,37,% of years,"season, months",True,snowfall,years with a storm total >= 20 lbf/ft2
+storm_ge20_per_year,66,,storms/year,"season, months",False,snowfall,storms per year with a total >= 20 lbf/ft2
+sf72_max,67,38,lbf/ft2,"season, months",True,snowfall,record 72-hour snowfall load
+sf72_mean_annual_max,68,39,lbf/ft2,"season, months",True,snowfall,mean of each year's largest 72-hour snowfall load
+surface_type,69,,code:surface_type,season,False,site,ERA5 surface type of the grid cell
+verdict_T3a,70,,code:verdict,"season, months",False,verdict,Wheeled vehicle (8 in): OK / CAUTION / NO / N/A; season = worst month
+verdict_T3b,71,,code:verdict,"season, months",False,verdict,Wheeled 4x4 or greater (15 in): OK / CAUTION / NO / N/A; season = worst month
+verdict_T3c,72,,code:verdict,"season, months",False,verdict,Wheeled 4x4 or greater with snow chains (20 in): OK / CAUTION / NO / N/A; season = worst month
+verdict_T3d,73,,code:verdict,"season, months",False,verdict,Tracked vehicle (40 in): OK / CAUTION / NO / N/A; season = worst month
+verdict_T3e,74,,code:verdict,"season, months",False,verdict,Over-snow vehicle (no limit): OK / CAUTION / NO / N/A; season = worst month
+verdict_SLa,75,,code:verdict,"season, months",False,verdict,Portable equipment / tentage (24-hour snowfall) (10 lbf/ft2): OK / CAUTION / NO / N/A; season = worst month
+verdict_SLb,76,,code:verdict,"season, months",False,verdict,Temporary rigid shelters / portable hangars (storm total) (20 lbf/ft2): OK / CAUTION / NO / N/A; season = worst month
+verdict_SLc,77,,code:verdict,"season, months",False,verdict,Life-sustaining structures (snowpack) (25 lbf/ft2): OK / CAUTION / NO / N/A; season = worst month
+verdict_SLd,78,,code:verdict,"season, months",False,verdict,Semipermanent structures (snowpack) (48 lbf/ft2): OK / CAUTION / NO / N/A; season = worst month
+verdict_WNa,79,,code:verdict,"season, months",False,verdict,Life-sustaining structures (100 mph wind) (87 kn): OK / CAUTION / NO / N/A; season = worst month

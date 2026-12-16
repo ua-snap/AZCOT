@@ -1,5 +1,9 @@
 # AZCOT in Rasdaman (Level 1, draft)
 
+> **For the SNAP API endpoint, see [api/](api/README.md):** four compact coverages (`azcot_xy_wcs`,
+> `azcot_xy_daily_wcs`, `azcot_community_wcs`, `azcot_community_daily_wcs`) built from the files described here. This
+> page describes the full Level 1/2 catalogue (39 coverages), which the API coverages don't need.
+
 This folder turns the curated AZCOT coverages ([preprocess/](../preprocess/README.md)) into Rasdaman coverages. **Nothing has been ingested.** The recipes follow the house style of [ua-snap/rasdaman-ingest](https://github.com/ua-snap/rasdaman-ingest) (`general_coverage`, NetCDF slicer, EPSG:4326, irregular `Index1D` axes) and can be copied there when we decide to ingest.
 
 | File | What it is |
