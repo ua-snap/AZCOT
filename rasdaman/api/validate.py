@@ -132,7 +132,11 @@ def coverage_values(cov, cov_daily, idx):
         with netCDF4.Dataset(path) as nc:
             v = nc["value"]
             v.set_auto_mask(False)
-            a = v[int(idx)] if np.ndim(idx) == 0 else v[:, :, idx[0], idx[1]]  # (stat, period|day)
+            if np.ndim(idx) == 0:
+                a = v[int(idx)]  # (stat, period|day) of one location
+            else:  # idx = (lat row, lon column), whatever the order of the two dims in the file
+                ij = {"lat": idx[0], "lon": idx[1]}
+                a = v[(slice(None), slice(None)) + tuple(ij[d] for d in v.dimensions[2:])]
         for k, n in enumerate(names):
             for p, lab in enumerate(labels):
                 out[(n, lab)] = None if a[k, p] == S.NODATA else float(a[k, p])
@@ -251,7 +255,7 @@ def structure(out):
         with netCDF4.Dataset(path) as nc:
             dims = tuple(nc["value"].dimensions)
             exp = (("location",) if "community" in cid else ()) + ("stat", "day" if daily else "period") + \
-                (("lat", "lon") if "xy" in cid else ())
+                (("lon", "lat") if "xy" in cid else ())  # X first, as SNAP's other EPSG:4326 coverages
             check(dims == exp, f"dimensions {dims}")
             enc = {d: ast.literal_eval(nc[d].encoding) for d in dims if d not in ("lat", "lon")}
             check(list(enc["stat"].values()) == names, f"stat encoding = stats.py ({len(names)} stats)")
@@ -266,8 +270,11 @@ def structure(out):
                     check(np.array_equal(nc[d][:], np.arange(nc.dimensions[d].size)), f"{d} values 0..N-1")
             if "xy" in cid:
                 lat, lon = nc["lat"][:], nc["lon"][:]
-                check(np.allclose(np.diff(lat), 0.25) and np.allclose(np.diff(lon), 0.25) and lat[0] == 60
-                      and lon[0] == -180, f"lat {lat[0]}..{lat[-1]}, lon {lon[0]}..{lon[-1]}, 0.25 degree, ascending")
+                # Rasdaman needs a negative latitude resolution for netCDF EPSG:4326: rows north to south
+                check(np.allclose(np.diff(lat), -0.25) and np.allclose(np.diff(lon), 0.25) and lat[0] == 90
+                      and lat[-1] == 60 and lon[0] == -180,
+                      f"lat {lat[0]}..{lat[-1]} (descending: Rasdaman's lat resolution must be negative), "
+                      f"lon {lon[0]}..{lon[-1]} ascending, 0.25 degree")
             attrs = nc.__dict__
             for k in ("stat_units", "stat_definitions") + (() if daily else ("code_tables", "verdict_items")):
                 json.loads(attrs[k])
@@ -312,6 +319,8 @@ def structure(out):
                         (() if daily else ("t2_design_1pct", "verdict_T3a", "verdict_SLc", "verdict_WNa")):
                     k = names.index(nm)
                     a = np.asarray(v[k, 0])
+                    if dims[-2:] == ("lon", "lat"):
+                        a = a.T  # -> (lat, lon), like st
                     rows.append(f"{nm} {np.mean(a[land] != S.NODATA) * 100:.2f}%")
                 log("- Land cells with a value (first period): " + ", ".join(rows))
             else:

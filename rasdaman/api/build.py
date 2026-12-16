@@ -1,7 +1,9 @@
 """Build the AZCOT API coverages and their wcst_import recipes.
 
-  azcot_xy_wcs               (stat, period, lat, lon)   every 0.25 degree cell; season + 6 months
-  azcot_xy_daily_wcs         (stat, day, lat, lon)      every 0.25 degree cell; Oct 1 ... Mar 31
+  azcot_xy_wcs               (stat, period, lon, lat)   every 0.25 degree cell; season + 6 months
+  azcot_xy_daily_wcs         (stat, day, lon, lat)      every 0.25 degree cell; Oct 1 ... Mar 31
+  xy layout as SNAP's other EPSG:4326 coverages (rasdaman-ingest ardac/cmip6_common_grid): lon before lat (X first, so
+  WMS styles and GeoTIFF output aren't transposed) and lat north to south (Rasdaman requires a negative lat step).
   azcot_community_wcs        (location, stat, period)   the places in communities_ak.csv
   azcot_community_daily_wcs  (location, stat, day)
 
@@ -72,7 +74,9 @@ def xy_points(st, sd_valid, rows=None):
     """Every 0.25 degree cell (optionally a subset of rows); snow depth from the nearest valid 0.1 degree cell whose
     centre lies inside the 0.25 degree cell (|dlat|, |dlon| <= 0.125 degree), nearest by great-circle distance."""
     lat, lon = st.lat.values, st.lon.values
-    i_rows = np.arange(len(lat)) if rows is None else np.arange(len(lat))[rows]
+    # Rows north to south: Rasdaman rejects a netCDF EPSG:4326 latitude axis that increases ("Geo resolution for axis
+    # 'lat' must be negative"); SNAP's other EPSG:4326 coverages sort latitude descending for the same reason.
+    i_rows = (np.arange(len(lat)) if rows is None else np.arange(len(lat))[rows])[::-1]
     ii, jj = np.meshgrid(i_rows, np.arange(len(lon)), indexing="ij")
     ii, jj = ii.ravel(), jj.ravel()
     slat, slon = sd_valid.lat.values, sd_valid.lon.values
@@ -374,19 +378,19 @@ def largest_divisor_at_most(n, cap):
     return max(d for d in range(1, n + 1) if n % d == 0 and d <= max(cap, 1))
 
 
-def tiling(shape, spatial):
+def tiling(shape, dims):
     """ALIGNED tiling in gridOrder (= netCDF dimension) order, for point queries (rasdaman-audit tiling guide): the stat
     and period/day axes whole; lat/lon chunked so a tile is at most TILE_TARGET bytes (float32) with chunks that divide
-    each axis exactly; a location axis chunked to 1."""
+    each axis exactly; a location axis chunked to 1. Axes are found by name, so their order doesn't matter."""
+    spatial = [k for k, n in enumerate(dims) if n in ("lat", "lon", "location")]
     whole = int(np.prod([n for k, n in enumerate(shape) if k not in spatial])) * 4
     chunks = list(shape)
-    if len(spatial) == 2:  # lat, lon: 11 rows (121 = 11 x 11) and as many columns as fit
-        ilat, ilon = spatial
+    if "lat" in dims:  # 11 rows (121 = 11 x 11) and as many columns as fit
+        ilat, ilon = dims.index("lat"), dims.index("lon")
         chunks[ilat] = largest_divisor_at_most(shape[ilat], 11)
         chunks[ilon] = largest_divisor_at_most(shape[ilon], TILE_TARGET // (whole * chunks[ilat]))
     else:  # location: one place per tile (rasdaman-audit rule for coverages with no lat/lon; as NG-IDF)
-        (iloc,) = spatial
-        chunks[iloc] = 1
+        chunks[dims.index("location")] = 1
     nbytes = int(np.prod(chunks)) * 4
     return "ALIGNED [" + ", ".join(f"0:{c - 1}" for c in chunks) + f"] tile size {nbytes}", chunks, nbytes
 
@@ -417,8 +421,7 @@ def write(cid, out_dir, dims, sizes, coords, attrs, fill):
     """Create <out_dir>/<cid>/<cid>.nc with dims and a float32 `value` band; fill(var) writes the data."""
     d = out_dir / cid
     d.mkdir(parents=True, exist_ok=True)
-    spatial = [k for k, n in enumerate(dims) if n in ("lat", "lon", "location")]
-    tile_str, chunks, nbytes = tiling([sizes[n] for n in dims], spatial)
+    tile_str, chunks, nbytes = tiling([sizes[n] for n in dims], list(dims))
     path = d / f"{cid}.nc"
     tmp = path.with_suffix(".nc.tmp")
     with netCDF4.Dataset(tmp, "w") as nc:
@@ -468,9 +471,9 @@ def build_xy(out_dir, only, rows):
 
         def fill(var):
             for k, n in enumerate(S.NAMES):
-                var[k] = as_f32(v[n]).reshape(7, nlat, nlon)
+                var[k] = as_f32(v[n]).reshape(7, nlat, nlon).transpose(0, 2, 1)  # -> (period, lon, lat)
 
-        write("azcot_xy_wcs", out_dir, ("stat", "period", "lat", "lon"),
+        write("azcot_xy_wcs", out_dir, ("stat", "period", "lon", "lat"),
               dict(stat=len(S.NAMES), period=7, lat=nlat, lon=nlon), coords,
               global_attrs(S.STATS, False, xy_extra), fill)
         del v
@@ -483,10 +486,10 @@ def build_xy(out_dir, only, rows):
 
         def fill(var):
             for k, n in enumerate(names):
-                var[k] = as_f32(daily_stat(src, n)).reshape(182, nlat, nlon)
+                var[k] = as_f32(daily_stat(src, n)).reshape(182, nlat, nlon).transpose(0, 2, 1)  # -> (day, lon, lat)
                 print(f"    {n}", flush=True)
 
-        write("azcot_xy_daily_wcs", out_dir, ("stat", "day", "lat", "lon"),
+        write("azcot_xy_daily_wcs", out_dir, ("stat", "day", "lon", "lat"),
               dict(stat=len(names), day=182, lat=nlat, lon=nlon), coords,
               global_attrs(S.DAILY_STATS, True, xy_extra), fill)
 
@@ -567,8 +570,7 @@ def rewrite_recipes(out_dir, only):
         with netCDF4.Dataset(path) as nc:
             dims = nc["value"].dimensions
             shape = [nc.dimensions[n].size for n in dims]
-        spatial = [k for k, n in enumerate(dims) if n in ("lat", "lon", "location")]
-        tile_str, _, _ = tiling(shape, spatial)
+        tile_str, _, _ = tiling(shape, list(dims))
         (out_dir / cid / "ingest.json").write_text(json.dumps(recipe(cid, dims, tile_str), indent=2) + "\n")
         print(f"  rewrote {out_dir / cid / 'ingest.json'} (input {STORAGE}/{cid}/{cid}.nc)")
 

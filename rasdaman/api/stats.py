@@ -4,8 +4,8 @@ build.py, validate.py and the README tables all read this module. To add or drop
 needs new logic, build.py) and rebuild; the axis encodings and the stats.csv catalogue follow.
 
 Four coverages share these definitions (see README.md):
-  azcot_xy_wcs               (stat, period, lat, lon)   period = season + 6 months
-  azcot_xy_daily_wcs         (stat, day, lat, lon)      day = Oct 1 ... Mar 31 (182, no Feb 29)
+  azcot_xy_wcs               (stat, period, lon, lat)   period = season + 6 months; lat north to south
+  azcot_xy_daily_wcs         (stat, day, lon, lat)      day = Oct 1 ... Mar 31 (182, no Feb 29)
   azcot_community_wcs        (location, stat, period)
   azcot_community_daily_wcs  (location, stat, day)
 Each coverage has one float32 band, `value`. Missing values are -9999.
