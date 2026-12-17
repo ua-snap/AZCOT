@@ -12,21 +12,26 @@ We independently checked the AZCOT dataset (ERDC/CRREL) against its own raw hour
 
 We then built a validated preprocessing pipeline ([preprocess/](preprocess/README.md)). Its output is 24 CF-compliant NetCDF coverages for wind chill, snow load, air temperature, wind speed and snow depth (1991–2020, Oct–Mar), with glacier cells flagged. Validation reproduces the published TR-26-5 numbers.
 
-The pipeline works from the raw hourly files rather than `Metrics` wherever `Metrics` is wrong, so the coverages are free of the issues above, except the snow-depth gaps and the skin-temperature wind chill:
+The pipeline recomputes min, mean and max from the raw hourly files instead of taking them from `Metrics`, but it copies the wind-chill and snow-load frequency, consecutive and percentile statistics from `Metrics` (`preprocess/step4_stats.py`). The status of each issue in the [data-issues report](AZCOT_DATA_ISSUES.md) (updated 17 Dec 2026):
 
-| Issue | Status in our coverages |
-|---|---|
-| "Minimum" fields are averages of yearly lows | **Fixed.** True minimum, mean and maximum recomputed from all 720 hourly values per day, for every variable. |
-| Feb 29 computed incorrectly | **Fixed.** Feb 29 dropped (182-day calendar). |
-| Air temperature in kelvin with °F thresholds | **Fixed.** Converted to °F at the source. Frequencies come from our own hourly histograms; `Metrics` air-temperature statistics are not used. |
-| Wind chill computed from skin temperature, not 2 m air temperature | **Not fixed.** The WCT coverages keep AZCOT's definition. The Level 2 frostbite classes use 2 m air temperature. Fixing WCT means recomputing it from 2T and wind (about one more SLURM pass). |
-| `Metrics` `max_WSPD` is a copy of `min_WS10` | **Fixed.** Wind maximums recomputed from the hourly data. (*Correction, 9 Oct 2026:* we had also reported the wind files as m/s rather than knots. That was our error; they are knots. Our wind coverages had been converted twice and were 1.94× too high; they have been rebuilt.) |
-| Missing snow-depth hours | **Worked around, not fixed.** Missing hours are skipped and recorded, and statistics use only the hours that exist. The last day of each month therefore rests on 30 values instead of 720. Fixing it needs the data re-downloaded. |
-| Atlas air-temperature "lowest recorded" maps too warm | **Replaced, not corrected.** The Atlas rasters are untouched, but our true record lows (`t2_min`) can stand in for them. |
+| # | Issue | Status in our coverages |
+|---|---|---|
+| 1 | "Minimum" fields are means of annual minima | **Fixed.** True minimum, mean and maximum recomputed from all 720 hourly values per day, for every variable. `wct_min` is identical to the Atlas WCT "Lowest Recorded" rasters. |
+| 2 | Feb 29 divided by 30 instead of 8 | **Fixed** (avoided). Feb 29 dropped (182-day calendar). |
+| 3 | Air temperature in kelvin with °F thresholds | **Fixed.** Converted to °F at the source. Frequencies come from our own hourly histograms; `Metrics` air-temperature statistics are not used. |
+| 4 | `max_WSPD` is the mean of annual maxima | **Fixed.** Wind maximums recomputed from the hourly data (knots, as named). Our earlier wind coverages had been converted twice and were 1.94× too high; they were rebuilt on 9 Oct 2026. |
+| 5 | Missing snow-depth hours (last day of every month) | **Worked around, not fixed.** Missing hours are skipped and recorded, and statistics use only the hours that exist, so the last day of each month rests on 30 values instead of 720. Fixing it needs ERA5-Land snow depth re-downloaded (SNAP's local holdings are ERA5, not ERA5-Land). |
+| 6 | `Metrics` SD frequencies biased by the missing hours | **Fixed.** Our SD statistics divide by the hours present; `Metrics` SD frequencies are not used. |
+| 7 | Atlas daily 2T "Lowest Recorded" rasters too warm | **Replaced, not corrected.** The Atlas rasters are untouched, but our true record lows (`t2_min`) can stand in for them. |
+| 8 | Metadata (units, names, CRS, `var29`) | **Fixed** in our coverages: units, CRS (EPSG:4326), CF attributes, consistent names and latitude order. The `var29` gust files remain unlabeled and unused. |
+| 9 | TR-26-5 table inconsistencies | **Not fixed** (report errors, not data). The frostbite classes use Eq. 5 rather than Tables 4/5; the two disagree in 43 of 180 Table 4 cells, which we document. |
+| 10 | Wind chill computed from skin temperature, not 2 m air temperature | **Not fixed.** Every WCT product keeps AZCOT's definition: min/mean/max, the frequency/consecutive/percentile stats copied from `Metrics`, and the API `wct_*` stats. Over land they run ~3–4 °F colder and roughly double the hours ≤ −65 °F. Only the Level 2 frostbite classes use 2 m air temperature. Fixing it means recomputing WCT from 2T and wind (about one more SLURM pass). |
+| — | Oct 4–6 WCT percentiles/frequencies don't match the hourly files | **Not fixed.** Copied from `Metrics`, so the mismatch (up to ~3 pp in frequency, 4.5 °F in the 5th percentile) is in our daily WCT stats and, diluted, in the October and seasonal means. |
 
-Two lesser problems are fixed as well:
-- **Metadata:** the coverages carry units, a CRS and provenance.
-- **Snow load over ice:** the ERA5 glacier cap (2047 lb/ft²) is flagged, so it can't be mistaken for a real load.
+The report's observations:
+- **Snow load over ice:** **fixed.** The ERA5 glacier cap (2047 lb/ft²) and the perennial-snow ring are flagged in `surface_type`, and SL is NaN there.
+- **24-hour and storm snowfall loads:** **addressed** in Level 2 from ERA5 hourly snowfall (`sf`), not SWE differencing.
+- **Unweighted land averages:** **not addressed.** Our validation reproduces TR-26-5's unweighted grid-cell means.
 
 On top of the coverages are:
 - the initial [exploratory analysis](eda/EDA.md);
