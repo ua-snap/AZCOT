@@ -1,0 +1,10 @@
+{
+ "snapshot": "/import/beegfs/SNAP/jdpaul3/ng-idf_curation_data/raw/earthmaps_places/communities_20261117.json",
+ "sha256": "e2808b1322714fd35d9fae37c7f227c4ecf53754dea654b8f1f3ec2c7be3bf66",
+ "source_url": "https://earthmaps.io/places/communities",
+ "snapshot_date": "2026-11-17",
+ "rule": "region == Alaska and latitude >= 59.875",
+ "alaska_places": 565,
+ "kept": 385,
+ "dropped_south_of_grid": 180
+}
