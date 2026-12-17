@@ -1,5 +1,7 @@
 # Mock AZCOT point-query response
 
+> **Superseded by [v2/](v2/README.md)** (December 2026): a streamlined response built on the `azcot_xy_wcs` coverage, with stat values, short labels and units only. This v1 file is kept for comparison.
+
 [`fairbanks_ak.json`](fairbanks_ak.json) is a mock of what an AZCOT point-query API could return for one location (Fairbanks, AK: 64.84 °N, 147.72 °W). Use it to start testing the application and the report section before the real API endpoint exists.
 
 - **The values are real.** They are read from the AZCOT climatology coverages (ERA5, cold season October–March, 1991–2020) at the grid cell an API would pick for this location.
