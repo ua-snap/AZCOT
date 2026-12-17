@@ -151,10 +151,9 @@ def build(lat, lon, community=None):
                       "units": None if table is not None else u,
                       "values": vals}
 
-    meta = {}
-    if community:
-        meta["community"] = {"id": community["id"], "name": community["name"]}
-    meta.update(lat=lat, lon=lon, citation=CITATION)
+    # Every response has the same keys: community is null for a plain lat/lon query.
+    meta = {"community": {"id": community["id"], "name": community["name"]} if community else None,
+            "lat": lat, "lon": lon, "citation": CITATION}
     return {"metadata": meta, "data": data}
 
 

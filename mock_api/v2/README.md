@@ -37,7 +37,8 @@ v2 replaces v1 ([`../fairbanks_ak.json`](../fairbanks_ak.json), 211 KB). v1 stay
 }
 ```
 
-- **`metadata`** holds the query and the dataset citation. `community` is present only when the request named one, and `lat`/`lon` are the query point.
+- **`metadata`** holds the query and the dataset citation. `lat`/`lon` are the query point. `community` is always present: it is `{"id", "name"}` when the request named a community and `null` for a plain lat/lon query.
+- **Every response has the same keys**, whatever the query or location. The `data` block always holds all 80 stats, and each stat always has the same period keys. Where there's no value, the key is still there with `null`.
 - **`data`** has one entry per stat, keyed by stat ID and in coverage order. There are 80 stats, listed with their definitions in [`rasdaman/api/stats.csv`](../../rasdaman/api/stats.csv).
   - `description` is a short label. The front end owns any longer text.
   - `units` is a machine unit: `degF`, `kn`, `in`, `lbf/ft2`, `%`, `% of years`, `days`, `days/year`, `storms/year` or `min`. It is `null` for stats whose values are labels.
